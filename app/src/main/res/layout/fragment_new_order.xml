@@ -125,6 +125,17 @@
             android:orientation="horizontal"/>
     </HorizontalScrollView>
 
+    <TextView
+        android:id="@+id/txtGridHint"
+        style="@style/TxtMuted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_pad"
+        android:layout_marginEnd="@dimen/screen_pad"
+        android:layout_marginTop="@dimen/gap_s"
+        android:textSize="@dimen/text_tiny"
+        android:text="Tap Half for a half plate  .  long-press an item for a kitchen note"/>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

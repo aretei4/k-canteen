@@ -43,6 +43,21 @@
         android:ellipsize="end"
         android:text=""/>
 
+    <TextView
+        android:id="@+id/btnHalf"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_stepper_outline"
+        android:gravity="center"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:text="Half"
+        android:textColor="@color/brand"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone"/>
+
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"

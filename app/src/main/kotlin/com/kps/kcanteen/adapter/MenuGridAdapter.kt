@@ -19,7 +19,9 @@ class MenuGridAdapter(
     /** A lambda, not a value: the date is only known after the first load. */
     private val businessDate: () -> String,
     private val qtyOf: (MenuItem) -> Int,
+    private val halfQtyOf: (MenuItem) -> Int,
     private val onAdd: (MenuItem) -> Unit,
+    private val onAddHalf: (MenuItem) -> Unit,
     private val onRemove: (MenuItem) -> Unit,
     private val onLongPress: (MenuItem) -> Unit
 ) : ListAdapter<MenuItem, MenuGridAdapter.VH>(DIFF) {
@@ -45,6 +47,16 @@ class MenuGridAdapter(
 
         b.txtOutOfStock.visible(!sellable)
         b.root.alpha = if (sellable) 1f else 0.5f
+
+        // A half plate is a tap, not a hidden gesture: the chip names the
+        // price so nobody has to remember what half of 60 is.
+        val offersHalf = item.hasHalf && item.halfPrice > 0
+        val halfQty = if (offersHalf) halfQtyOf(item) else 0
+        b.btnHalf.visible(sellable && offersHalf)
+        b.btnHalf.text =
+            if (halfQty > 0) "Half ${Money.rs(item.halfPrice)}  .  $halfQty"
+            else "Half ${Money.rs(item.halfPrice)}"
+        b.btnHalf.setOnClickListener { if (sellable) onAddHalf(item) }
 
         b.btnAdd.visible(sellable && qty == 0)
         b.boxStepper.visible(sellable && qty > 0)

@@ -66,7 +66,12 @@ class NewOrderFragment : Fragment() {
         adapter = MenuGridAdapter(
             businessDate = { businessDate },
             qtyOf = { item -> lines.filter { it.itemId == item.id && it.isActive }.sumOf { it.qty } },
+            halfQtyOf = { item ->
+                lines.filter { it.itemId == item.id && it.isActive && it.portion == Portion.HALF }
+                    .sumOf { it.qty }
+            },
             onAdd = { add(it, Portion.FULL, "") },
+            onAddHalf = { add(it, Portion.HALF, "") },
             onRemove = { removeOne(it) },
             onLongPress = { showOptions(it) }
         )
