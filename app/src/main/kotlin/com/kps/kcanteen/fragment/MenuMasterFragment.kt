@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
@@ -41,6 +42,8 @@ class MenuMasterFragment : Fragment() {
     private var categories: List<Category> = emptyList()
     private var items: List<MenuItem> = emptyList()
     private var selectedCategory = 0L
+    /** What the filter is currently showing — what a bulk action applies to. */
+    private var shown: List<MenuItem> = emptyList()
     private var businessDate = ""
 
     private val importCsv = registerForActivityResult(
@@ -125,7 +128,7 @@ class MenuMasterFragment : Fragment() {
 
     private fun render() {
         val query = binding.edtSearch.text?.toString()?.trim().orEmpty()
-        val shown = items.filter { item ->
+        shown = items.filter { item ->
             (selectedCategory == 0L || item.categoryId == selectedCategory) &&
                 (query.isBlank() ||
                     item.name.contains(query, true) ||
@@ -185,23 +188,85 @@ class MenuMasterFragment : Fragment() {
 
     private fun csvMenu() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Menu CSV")
+            .setTitle("Menu tools")
             .setItems(
-                arrayOf("Import from a CSV file", "Export this menu", "Save a sample template")
+                arrayOf(
+                    "Set half prices in bulk",
+                    "Import from a CSV file",
+                    "Export this menu",
+                    "Save a sample template"
+                )
             ) { _, which ->
                 when (which) {
-                    0 -> importCsv.launch(
+                    0 -> bulkHalfPrice()
+                    1 -> importCsv.launch(
                         Intent(Intent.ACTION_OPEN_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("*/*")
                     )
-                    1 -> exportCsv.launch(
+                    2 -> exportCsv.launch(
                         Intent(Intent.ACTION_CREATE_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("text/csv")
                             .putExtra(Intent.EXTRA_TITLE, "kcanteen-menu.csv")
                     )
-                    2 -> shareSample()
+                    3 -> shareSample()
+                }
+            }
+            .show()
+    }
+
+    /**
+     * Half prices for every item the filter is showing, as a percentage of
+     * each full price. Beats opening forty items one at a time.
+     */
+    private fun bulkHalfPrice() {
+        val targets = shown.filter { it.price > 0 }
+        if (targets.isEmpty()) {
+            toast("No items to set")
+            return
+        }
+        val scope = if (selectedCategory == 0L) "all ${targets.size} items"
+        else "${targets.size} items in this category"
+
+        val input = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText("60")
+            hint = "Percent of the full price"
+            setPadding(48, 32, 48, 32)
+        }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Half price for $scope")
+            .setMessage(
+                "A half plate costs this share of the full price, rounded to " +
+                    "the nearest rupee. Anything already priced is overwritten."
+            )
+            .setView(input)
+            .setNeutralButton("Turn half off") { _, _ ->
+                lifecycleScope.launch {
+                    val n = withContext(Dispatchers.IO) { host.repo.menu.clearHalfPrices(targets) }
+                    toast("Half portions turned off for $n items")
+                    load()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Apply") { _, _ ->
+                val percent = input.text?.toString()?.trim()?.toIntOrNull()
+                if (percent == null || percent !in 10..90) {
+                    toast("Enter a percentage between 10 and 90")
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    val n = withContext(Dispatchers.IO) {
+                        host.repo.menu.applyHalfPrices(targets, percent * 100)
+                    }
+                    val skipped = targets.size - n
+                    toast(
+                        if (skipped > 0) "Half price set on $n items, $skipped skipped"
+                        else "Half price set on $n items"
+                    )
+                    load()
                 }
             }
             .show()

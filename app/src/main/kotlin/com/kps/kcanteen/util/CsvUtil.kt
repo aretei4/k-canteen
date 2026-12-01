@@ -147,24 +147,40 @@ object CsvUtil {
                         ?: repo.menu.addCategory(categoryName)
                 }
 
-                val half = Money.parse(cell(cHalf)) ?: 0L
-                val vegCell = cell(cVeg).lowercase()
-                val isVeg = !(vegCell.startsWith("non") || vegCell == "n" || vegCell == "no")
-                val availCell = cell(cAvail).lowercase()
-                val available = availCell.isBlank() || availCell !in listOf("no", "n", "0", "false")
-
                 val existing = repo.menu.findByNameAndCategory(name, categoryId)
+
+                // A column the file leaves out is a column the owner did not
+                // mean to change. Dropping the Odia names from a spreadsheet
+                // that only fixes prices must not erase them from the menu.
+                val half = if (cHalf >= 0) Money.parse(cell(cHalf)) ?: 0L
+                else existing?.halfPrice ?: 0L
+
+                val isVeg = if (cVeg >= 0) {
+                    val vegCell = cell(cVeg).lowercase()
+                    !(vegCell.startsWith("non") || vegCell == "n" || vegCell == "no")
+                } else {
+                    existing?.isVeg ?: true
+                }
+
+                val available = if (cAvail >= 0) {
+                    val availCell = cell(cAvail).lowercase()
+                    availCell.isBlank() || availCell !in listOf("no", "n", "0", "false")
+                } else {
+                    existing?.available ?: true
+                }
+
                 val item = MenuItem(
                     id = existing?.id ?: 0,
                     categoryId = categoryId,
                     name = name,
-                    localName = cell(cLocal),
-                    shortCode = cell(cCode),
+                    localName = if (cLocal >= 0) cell(cLocal) else existing?.localName.orEmpty(),
+                    shortCode = if (cCode >= 0) cell(cCode) else existing?.shortCode.orEmpty(),
                     price = price,
                     halfPrice = half,
                     hasHalf = half > 0,
                     isVeg = isVeg,
                     available = available,
+                    outOfStockDate = existing?.outOfStockDate,
                     sort = existing?.sort ?: repo.menu.nextItemSort(categoryId)
                 )
 

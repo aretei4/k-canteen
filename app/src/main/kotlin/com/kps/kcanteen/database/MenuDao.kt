@@ -183,6 +183,38 @@ class MenuDao(private val helper: AppDatabase) {
         )
     }
 
+    /**
+     * Sets a half price on many items at once, as a percentage of each full
+     * price rounded to the nearest rupee. Canteens price a half plate as a
+     * fraction of the full one, so setting it item by item is busywork.
+     */
+    fun applyHalfPrices(items: List<MenuItem>, percentBp: Int): Int {
+        var changed = 0
+        transaction {
+            items.forEach { item ->
+                if (item.price <= 0) return@forEach
+                val half = com.kps.kcanteen.util.Money.toNearestRupee(
+                    Math.round(item.price * percentBp / 10_000.0)
+                )
+                if (half <= 0 || half >= item.price) return@forEach
+                if (updateItem(item.copy(halfPrice = half, hasHalf = true))) changed++
+            }
+        }
+        return changed
+    }
+
+    /** Turns half portions off again without touching anything else. */
+    fun clearHalfPrices(items: List<MenuItem>): Int {
+        var changed = 0
+        transaction {
+            items.forEach { item ->
+                if (!item.hasHalf) return@forEach
+                if (updateItem(item.copy(halfPrice = 0, hasHalf = false))) changed++
+            }
+        }
+        return changed
+    }
+
     fun nextItemSort(categoryId: Long): Int = helper.readableDatabase.rawQuery(
         "SELECT IFNULL(MAX(${I.SORT}),0)+1 FROM ${DbContract.TABLE_ITEM} WHERE ${I.CATEGORY}=?",
         arrayOf(categoryId.toString())

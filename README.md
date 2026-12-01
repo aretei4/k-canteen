@@ -58,6 +58,13 @@ held in memory until the bill is written.
 **Bills are never deleted** (FR-4.5). Cancelling sets a status and a reason so
 the day-end still ties out.
 
+**A CSV import only changes the columns it carries.** Matching is on name
+plus category. A column the file leaves out keeps whatever the item already
+has, so a spreadsheet that only fixes prices cannot erase the Odia names or
+the non-veg flags. A column that is present but blank does clear that field.
+Half prices can be set for the whole menu at once from **Menu → CSV → Set half
+prices in bulk**, as a percentage of each full price.
+
 **Business date, not calendar date.** A 1 a.m. order on a night shift belongs
 to the previous day, up to the canteen's cutoff hour (default 05:00).
 
