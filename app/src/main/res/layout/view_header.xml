@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/header"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="4dp"
+    android:paddingEnd="@dimen/screen_pad"
+    android:paddingTop="@dimen/gap_s"
+    android:paddingBottom="@dimen/gap_s">
+
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/tap_min"
+        android:layout_height="@dimen/tap_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_back"
+        android:scaleType="centerInside"
+        android:contentDescription="Back"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/txtTitle"
+            style="@style/TxtTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Title"/>
+
+        <TextView
+            android:id="@+id/txtSubtitle"
+            style="@style/TxtMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"/>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAction"
+        style="@style/Btn.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="0dp"
+        android:visibility="gone"
+        android:text="Action"/>
+
+    <ImageButton
+        android:id="@+id/btnActionIcon"
+        android:layout_width="@dimen/tap_min"
+        android:layout_height="@dimen/tap_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_trash"
+        android:scaleType="centerInside"
+        android:visibility="gone"
+        android:contentDescription="Action"/>
+</LinearLayout>

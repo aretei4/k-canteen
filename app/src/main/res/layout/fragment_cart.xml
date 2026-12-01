@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="@dimen/screen_pad"
+        android:paddingTop="@dimen/gap_s"
+        android:paddingBottom="@dimen/gap_s">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="@dimen/tap_min"
+            android:layout_height="@dimen/tap_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back"
+            android:contentDescription="Back"/>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtTitle"
+                style="@style/TxtTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Order"/>
+
+            <TextView
+                android:id="@+id/txtSubtitle"
+                style="@style/TxtMuted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnAddMore"
+            style="@style/TxtBody"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/tap_min"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/gap_s"
+            android:textColor="@color/brand"
+            android:text="+ Add"/>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_pad"
+        android:paddingEnd="@dimen/screen_pad"
+        android:paddingBottom="@dimen/gap_l">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/gap_l"
+                android:paddingEnd="@dimen/gap_l"
+                android:paddingTop="@dimen/gap_s"
+                android:paddingBottom="@dimen/gap_m">
+
+                <LinearLayout
+                    android:id="@+id/listLines"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+
+                <TextView
+                    style="@style/TxtMuted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_s"
+                    android:text="Long-press an item for half / full or a kitchen note"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_m"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDiscount"
+                    style="@style/Btn.Outline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/gap_s"
+                    android:text="Discount"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCustomer"
+                    style="@style/Btn.Outline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/gap_s"
+                    android:text="Customer"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCancelOrder"
+                    style="@style/Btn.Outline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/danger"
+                    app:strokeColor="@color/danger"
+                    android:text="Cancel"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_m"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/gap_l">
+
+                <LinearLayout
+                    android:id="@+id/boxTotals"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/gap_m"
+                    android:layout_marginBottom="@dimen/gap_m"
+                    android:background="@color/border"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TxtSection"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Total"/>
+
+                    <TextView
+                        android:id="@+id/txtTotal"
+                        style="@style/TxtSection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="₹ 0.00"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/screen_pad">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveOpen"
+            style="@style/Btn.Outline"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/gap_m"
+            app:icon="@drawable/ic_printer"
+            android:text="Save order"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBill"
+            style="@style/Btn.Primary"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1.1"
+            android:text="Bill ₹0"/>
+    </LinearLayout>
+</LinearLayout>

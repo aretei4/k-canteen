@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_pad">
+
+    <TextView
+        android:id="@+id/txtSheetTitle"
+        style="@style/TxtSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/gap_l"
+        android:text="Item options"/>
+
+    <TextView
+        style="@style/TxtLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Portion"/>
+
+    <LinearLayout
+        android:id="@+id/boxPortion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/gap_l"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/optFull"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/gap_s"
+            android:background="@drawable/bg_chip_off"
+            android:gravity="center"
+            android:text="Full"
+            android:textColor="@color/text_primary"/>
+
+        <TextView
+            android:id="@+id/optHalf"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip_off"
+            android:gravity="center"
+            android:text="Half"
+            android:textColor="@color/text_primary"/>
+    </LinearLayout>
+
+    <TextView
+        style="@style/TxtLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Kitchen note"/>
+
+    <EditText
+        android:id="@+id/edtNote"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@drawable/bg_field"
+        android:hint="e.g. less spicy"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:paddingStart="@dimen/gap_m"
+        android:paddingEnd="@dimen/gap_m"
+        android:textSize="@dimen/text_body"/>
+
+    <LinearLayout
+        android:id="@+id/rowQuickNotes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/gap_s"
+        android:orientation="horizontal"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/gap_l"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRemove"
+            style="@style/Btn.Outline"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/gap_m"
+            android:textColor="@color/danger"
+            app:strokeColor="@color/danger"
+            android:text="Remove"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnApply"
+            style="@style/Btn.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:text="Apply"/>
+    </LinearLayout>
+
+</LinearLayout>

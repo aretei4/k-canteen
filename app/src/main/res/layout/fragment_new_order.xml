@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="@dimen/screen_pad"
+        android:paddingTop="@dimen/gap_s"
+        android:paddingBottom="@dimen/gap_s">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="@dimen/tap_min"
+            android:layout_height="@dimen/tap_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back"
+            android:contentDescription="Back"/>
+
+        <TextView
+            android:id="@+id/txtTitle"
+            style="@style/TxtTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="New Order"/>
+
+        <TextView
+            android:id="@+id/lblSeat"
+            style="@style/TxtMuted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/gap_s"
+            android:text="Table"/>
+
+        <EditText
+            android:id="@+id/edtSeat"
+            android:layout_width="64dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_field"
+            android:gravity="center"
+            android:inputType="text"
+            android:maxLength="6"
+            android:textSize="@dimen/text_body"
+            android:importantForAutofill="no"
+            android:hint="No."/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginStart="@dimen/screen_pad"
+        android:layout_marginEnd="@dimen/screen_pad"
+        android:background="@drawable/bg_card_muted"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <TextView
+            android:id="@+id/tabDineIn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Dine-in"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@+id/tabTakeaway"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Takeaway"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"/>
+
+        <TextView
+            android:id="@+id/tabRoom"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Room"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"/>
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/edtSearch"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tap_min"
+        android:layout_margin="@dimen/screen_pad"
+        android:background="@drawable/bg_field"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="@dimen/gap_m"
+        android:hint="Search item or code (e.g. MD)"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:importantForAutofill="no"
+        android:paddingStart="@dimen/gap_m"
+        android:paddingEnd="@dimen/gap_m"
+        android:textSize="@dimen/text_body"/>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_pad"
+        android:paddingEnd="@dimen/screen_pad"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/rowCategories"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"/>
+    </HorizontalScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/gridItems"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/gap_m"
+            android:paddingEnd="@dimen/gap_m"
+            android:paddingTop="@dimen/gap_m"
+            android:paddingBottom="96dp"/>
+
+        <TextView
+            android:id="@+id/txtEmpty"
+            style="@style/TxtMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="64dp"
+            android:gravity="center"
+            android:padding="@dimen/screen_pad"
+            android:text="No items yet. Add them under Menu."
+            android:visibility="gone"/>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/barCart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/screen_pad"
+        android:background="@drawable/bg_card_dark"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="@dimen/gap_m"
+        android:paddingTop="@dimen/gap_m"
+        android:paddingBottom="@dimen/gap_m"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtCartLine"
+                style="@style/TxtSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_on_dark"
+                android:text="0 items  .  ₹ 0"/>
+
+            <TextView
+                android:id="@+id/txtCartMeta"
+                style="@style/TxtMuted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_on_dark_muted"
+                android:text="Takeaway"/>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReview"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Review"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            app:icon="@drawable/ic_chevron_white"
+            app:iconGravity="textEnd"
+            app:iconTint="@color/white"/>
+    </LinearLayout>
+</LinearLayout>

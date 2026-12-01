@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <include android:id="@+id/header" layout="@layout/view_header"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_pad"
+        android:paddingEnd="@dimen/screen_pad">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TxtLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Item name *"/>
+
+            <EditText
+                android:id="@+id/edtName"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginBottom="@dimen/gap_m"
+                android:background="@drawable/bg_field"
+                android:importantForAutofill="no"
+                android:inputType="textCapWords"
+                android:paddingStart="@dimen/gap_m"
+                android:paddingEnd="@dimen/gap_m"
+                android:textSize="@dimen/text_body"/>
+
+            <TextView
+                style="@style/TxtLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Name in Odia (prints on bill)"/>
+
+            <EditText
+                android:id="@+id/edtLocal"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginBottom="@dimen/gap_m"
+                android:background="@drawable/bg_field"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:paddingStart="@dimen/gap_m"
+                android:paddingEnd="@dimen/gap_m"
+                android:textSize="@dimen/text_body"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/gap_m"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/gap_m"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TxtLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Short code"/>
+
+                    <EditText
+                        android:id="@+id/edtCode"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:background="@drawable/bg_field"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapCharacters"
+                        android:maxLength="6"
+                        android:paddingStart="@dimen/gap_m"
+                        android:paddingEnd="@dimen/gap_m"
+                        android:textSize="@dimen/text_body"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.2"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TxtLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Category *"/>
+
+                    <Spinner
+                        android:id="@+id/spnCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:background="@drawable/bg_field"
+                        android:paddingStart="@dimen/gap_m"
+                        android:paddingEnd="@dimen/gap_m"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/TxtLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Food type"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/gap_l"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/optVeg"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/gap_s"
+                    android:background="@drawable/bg_chip_off"
+                    android:gravity="center"
+                    android:text="Veg"
+                    android:textColor="@color/text_primary"/>
+
+                <TextView
+                    android:id="@+id/optNonVeg"
+                    android:layout_width="0dp"
+                    android:layout_height="54dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_chip_off"
+                    android:gravity="center"
+                    android:text="Non-veg"
+                    android:textColor="@color/text_primary"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="@dimen/gap_l">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swHalf"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/tap_min"
+                    android:text="Has half portion"
+                    android:textSize="@dimen/text_body"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_s"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/gap_m"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TxtLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Full price ₹ *"/>
+
+                        <EditText
+                            android:id="@+id/edtPrice"
+                            android:layout_width="match_parent"
+                            android:layout_height="54dp"
+                            android:background="@drawable/bg_field"
+                            android:importantForAutofill="no"
+                            android:inputType="numberDecimal"
+                            android:paddingStart="@dimen/gap_m"
+                            android:paddingEnd="@dimen/gap_m"
+                            android:textSize="@dimen/text_body"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/boxHalfPrice"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TxtLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Half price ₹"/>
+
+                        <EditText
+                            android:id="@+id/edtHalfPrice"
+                            android:layout_width="match_parent"
+                            android:layout_height="54dp"
+                            android:background="@drawable/bg_field"
+                            android:importantForAutofill="no"
+                            android:inputType="numberDecimal"
+                            android:paddingStart="@dimen/gap_m"
+                            android:paddingEnd="@dimen/gap_m"
+                            android:textSize="@dimen/text_body"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtTaxNote"
+                    style="@style/TxtMuted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_s"
+                    android:text=""/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_m"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/gap_l"
+                android:paddingEnd="@dimen/gap_l">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swAvailable"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:text="Available"
+                    android:textSize="@dimen/text_body"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swOutOfStock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:text="Out of stock today"
+                    android:textSize="@dimen/text_body"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/gap_l"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSave"
+        style="@style/Btn.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_margin="@dimen/screen_pad"
+        android:text="Save item"/>
+</LinearLayout>

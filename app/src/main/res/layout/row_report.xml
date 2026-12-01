@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/txtName"
+        style="@style/TxtBody"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="Item"/>
+
+    <TextView
+        android:id="@+id/txtQty"
+        style="@style/TxtMuted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/gap_m"
+        android:text="0"/>
+
+    <TextView
+        android:id="@+id/txtAmount"
+        style="@style/TxtBody"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="86dp"
+        android:gravity="end"
+        android:textStyle="bold"
+        android:text="₹ 0"/>
+</LinearLayout>
