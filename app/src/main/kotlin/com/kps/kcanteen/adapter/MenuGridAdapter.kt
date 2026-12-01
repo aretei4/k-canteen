@@ -16,7 +16,8 @@ import com.kps.kcanteen.util.visible
  * same grid shows a running count while the table stays open.
  */
 class MenuGridAdapter(
-    private val businessDate: String,
+    /** A lambda, not a value: the date is only known after the first load. */
+    private val businessDate: () -> String,
     private val qtyOf: (MenuItem) -> Int,
     private val onAdd: (MenuItem) -> Unit,
     private val onRemove: (MenuItem) -> Unit,
@@ -32,7 +33,7 @@ class MenuGridAdapter(
         val item = getItem(position)
         val b = holder.b
         val qty = qtyOf(item)
-        val sellable = item.sellableOn(businessDate)
+        val sellable = item.sellableOn(businessDate())
 
         b.txtName.text = item.name
         b.txtLocal.text = item.localName

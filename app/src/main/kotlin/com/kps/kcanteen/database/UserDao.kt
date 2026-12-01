@@ -18,9 +18,10 @@ class UserDao(private val helper: AppDatabase) {
         createdAt = c.long(U.CREATED_AT)
     )
 
+    /** Owner first, then cashiers by name — the owner signs in most often. */
     fun activeUsers(): List<User> = helper.readableDatabase.query(
         DbContract.TABLE_USER, null, "${U.ACTIVE}=1", null, null, null,
-        "${U.ROLE} ASC, ${U.NAME} ASC"
+        "CASE ${U.ROLE} WHEN 'OWNER' THEN 0 ELSE 1 END ASC, ${U.NAME} ASC"
     ).mapAll { map(it) }
 
     fun all(): List<User> = helper.readableDatabase

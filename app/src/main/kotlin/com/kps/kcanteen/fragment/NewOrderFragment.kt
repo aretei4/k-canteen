@@ -64,7 +64,7 @@ class NewOrderFragment : Fragment() {
         binding.edtSearch.addTextChangedListener(SimpleWatcher { applyFilter() })
 
         adapter = MenuGridAdapter(
-            businessDate = businessDate,
+            businessDate = { businessDate },
             qtyOf = { item -> lines.filter { it.itemId == item.id && it.isActive }.sumOf { it.qty } },
             onAdd = { add(it, Portion.FULL, "") },
             onRemove = { removeOne(it) },
@@ -118,6 +118,7 @@ class NewOrderFragment : Fragment() {
             businessDate = data.first
             categories = data.second
             items = data.third
+            adapter.notifyDataSetChanged()
             renderCategories()
             applyFilter()
             reloadLines()
