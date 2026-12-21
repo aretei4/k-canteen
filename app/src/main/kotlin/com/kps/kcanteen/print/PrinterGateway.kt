@@ -44,7 +44,10 @@ object PrinterGateway {
     @SuppressLint("MissingPermission")
     private fun sendBluetooth(context: Context, cfg: PrinterConfig, payload: ByteArray): Result {
         if (!hasBluetoothPermission(context)) {
-            return Result.Failed("Bluetooth permission is off for K-Canteen.")
+            return Result.Failed(
+                "K-Canteen is not allowed to use Bluetooth. " +
+                    "Turn on Nearby devices for it in Android Settings, then print again."
+            )
         }
         val adapter = BluetoothAdapter.getDefaultAdapter()
             ?: return Result.Failed("This phone has no Bluetooth.")
@@ -58,7 +61,15 @@ object PrinterGateway {
 
         var socket: BluetoothSocket? = null
         return try {
-            adapter.cancelDiscovery()
+            // Scanning while connecting makes the handshake flaky, so stop it
+            // first — but cancelDiscovery needs BLUETOOTH_SCAN on Android 12+,
+            // and a missing scan permission must never fail a bill.
+            if (hasScanPermission(context)) {
+                try {
+                    adapter.cancelDiscovery()
+                } catch (ignored: SecurityException) {
+                }
+            }
             socket = device.createRfcommSocketToServiceRecord(SPP)
             socket.connect()
             writeChunked(socket.outputStream, payload)
@@ -70,11 +81,29 @@ object PrinterGateway {
         }
     }
 
+    /** BLUETOOTH_CONNECT: pairing list, opening the socket, printing. */
     fun hasBluetoothPermission(context: Context): Boolean =
+        granted(context, android.Manifest.permission.BLUETOOTH_CONNECT)
+
+    /** BLUETOOTH_SCAN: only needed to stop an in-flight discovery. */
+    fun hasScanPermission(context: Context): Boolean =
+        granted(context, android.Manifest.permission.BLUETOOTH_SCAN)
+
+    /** Both are runtime permissions only from Android 12. */
+    val runtimePermissions: Array<String>
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                android.Manifest.permission.BLUETOOTH_CONNECT,
+                android.Manifest.permission.BLUETOOTH_SCAN
+            )
+        } else {
+            emptyArray()
+        }
+
+    private fun granted(context: Context, permission: String): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            ContextCompat.checkSelfPermission(
-                context, android.Manifest.permission.BLUETOOTH_CONNECT
-            ) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(context, permission) ==
+                PackageManager.PERMISSION_GRANTED
         } else {
             true
         }

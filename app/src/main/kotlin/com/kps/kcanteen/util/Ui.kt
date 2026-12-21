@@ -5,8 +5,53 @@ import android.content.Context
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.math.max
+
+/**
+ * From Android 15 an app targeting SDK 35 or later always draws behind the
+ * status and navigation bars, and statusBarColor is ignored. Keeping the
+ * bars the canteen's own cream keeps the look it had before.
+ *
+ * Call before setContentView.
+ */
+fun ComponentActivity.brandSystemBars() {
+    val bg = ContextCompat.getColor(this, com.kps.kcanteen.R.color.bg)
+    enableEdgeToEdge(
+        statusBarStyle = SystemBarStyle.light(bg, bg),
+        navigationBarStyle = SystemBarStyle.light(bg, bg)
+    )
+}
+
+/**
+ * Pads the screen clear of the clock at the top and the gesture bar at the
+ * bottom, and lifts it by the keyboard so "Save and print bill" stays
+ * reachable while a cashier is typing.
+ *
+ * Edge-to-edge means nothing insets the content for us any more, and
+ * fitsSystemWindows on a FragmentContainerView does nothing: it forwards
+ * insets to its children instead of padding itself.
+ *
+ * Call after setContentView, on the activity's root view.
+ */
+fun View.padForSystemBars() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+        view.setPadding(bars.left, bars.top, bars.right, max(bars.bottom, keyboard.bottom))
+        insets
+    }
+    ViewCompat.requestApplyInsets(this)
+}
 
 /** Small view helpers used across screens. */
 

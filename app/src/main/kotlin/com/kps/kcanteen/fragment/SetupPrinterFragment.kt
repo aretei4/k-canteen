@@ -31,10 +31,21 @@ class SetupPrinterFragment : SetupBaseFragment() {
     private var deviceName = ""
     private var width = 58
 
+    /**
+     * Android 12 split Bluetooth into CONNECT and SCAN. Printing needs
+     * CONNECT; stopping a running scan before connecting needs SCAN. Asking
+     * for both at once means one prompt, not two in the middle of service.
+     */
     private val askBluetooth = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) listPaired() else toast("Bluetooth permission is needed to find the printer")
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        if (result[Manifest.permission.BLUETOOTH_CONNECT] == false) {
+            binding.txtPrinterStatus.text =
+                "Without the Nearby devices permission K-Canteen cannot reach a " +
+                    "Bluetooth printer. You can allow it in Android Settings > Apps > " +
+                    "K-Canteen > Permissions, or use a Wi-Fi printer instead."
+        }
+        listPaired()
     }
 
     override fun onCreateView(
@@ -103,10 +114,12 @@ class SetupPrinterFragment : SetupBaseFragment() {
     }
 
     private fun requestAndList() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            !PrinterGateway.hasBluetoothPermission(requireContext())
-        ) {
-            askBluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT)
+        val missing = PrinterGateway.runtimePermissions.filter {
+            androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), it) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            askBluetooth.launch(missing.toTypedArray())
             return
         }
         listPaired()

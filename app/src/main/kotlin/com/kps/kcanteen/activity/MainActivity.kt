@@ -11,6 +11,8 @@ import com.kps.kcanteen.fragment.HomeFragment
 import com.kps.kcanteen.model.Role
 import com.kps.kcanteen.model.User
 import com.kps.kcanteen.util.Prefs
+import com.kps.kcanteen.util.brandSystemBars
+import com.kps.kcanteen.util.padForSystemBars
 
 /**
  * The shell everything outside order-taking runs in: home, open orders,
@@ -30,8 +32,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        brandSystemBars()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         repo = Repo.get(this)
         prefs = Prefs(this)

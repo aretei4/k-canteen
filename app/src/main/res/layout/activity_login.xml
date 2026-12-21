@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/bg"
-    android:fitsSystemWindows="true"
     android:paddingStart="@dimen/screen_pad"
     android:paddingEnd="@dimen/screen_pad">
 

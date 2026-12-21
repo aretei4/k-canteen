@@ -13,6 +13,8 @@ import com.kps.kcanteen.fragment.NewOrderFragment
 import com.kps.kcanteen.model.OrderType
 import com.kps.kcanteen.model.User
 import com.kps.kcanteen.util.Prefs
+import com.kps.kcanteen.util.brandSystemBars
+import com.kps.kcanteen.util.padForSystemBars
 import com.kps.kcanteen.viewmodel.OrderViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,8 +41,10 @@ class OrderActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        brandSystemBars()
         binding = ActivityOrderBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         repo = Repo.get(this)
         prefs = Prefs(this)

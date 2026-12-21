@@ -13,6 +13,8 @@ import com.kps.kcanteen.databinding.ActivityLoginBinding
 import com.kps.kcanteen.model.User
 import com.kps.kcanteen.util.DateUtil
 import com.kps.kcanteen.util.Prefs
+import com.kps.kcanteen.util.brandSystemBars
+import com.kps.kcanteen.util.padForSystemBars
 import com.kps.kcanteen.util.PinUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,8 +36,10 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        brandSystemBars()
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         repo = Repo.get(this)
         prefs = Prefs(this)

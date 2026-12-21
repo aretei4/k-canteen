@@ -9,6 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import com.kps.kcanteen.R
 import com.kps.kcanteen.database.Repo
 import com.kps.kcanteen.databinding.ActivitySetupBinding
+import com.kps.kcanteen.util.brandSystemBars
+import com.kps.kcanteen.util.padForSystemBars
 import com.kps.kcanteen.fragment.SetupOwnerFragment
 import com.kps.kcanteen.fragment.SetupPrinterFragment
 import com.kps.kcanteen.fragment.SetupProfileFragment
@@ -29,8 +31,10 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        brandSystemBars()
         binding = ActivitySetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.padForSystemBars()
 
         model.editing = intent.getBooleanExtra(EXTRA_EDIT, false)
         val startStep = intent.getIntExtra(EXTRA_STEP, 0)
