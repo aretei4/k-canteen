@@ -215,6 +215,38 @@ class MenuDao(private val helper: AppDatabase) {
         return changed
     }
 
+    /**
+     * Adds whatever the starter menu has that this one does not, matching on
+     * name within a category. Safe to run twice: nothing is duplicated and
+     * nothing already on the menu is touched, so an owner who has edited a
+     * price keeps their price.
+     */
+    fun addStarterMenu(): Int {
+        var added = 0
+        transaction {
+            com.kps.kcanteen.model.DefaultMenu.items.forEach { starter ->
+                val categoryId = findCategoryByName(starter.category)?.id
+                    ?: addCategory(starter.category)
+                if (findByNameAndCategory(starter.name, categoryId) != null) return@forEach
+                addItem(
+                    MenuItem(
+                        categoryId = categoryId,
+                        name = starter.name,
+                        shortCode = starter.shortCode,
+                        price = starter.price,
+                        halfPrice = starter.halfPrice,
+                        hasHalf = starter.hasHalf,
+                        isVeg = starter.isVeg,
+                        available = true,
+                        sort = nextItemSort(categoryId)
+                    )
+                )
+                added++
+            }
+        }
+        return added
+    }
+
     fun nextItemSort(categoryId: Long): Int = helper.readableDatabase.rawQuery(
         "SELECT IFNULL(MAX(${I.SORT}),0)+1 FROM ${DbContract.TABLE_ITEM} WHERE ${I.CATEGORY}=?",
         arrayOf(categoryId.toString())

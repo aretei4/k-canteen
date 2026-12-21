@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
+import com.kps.kcanteen.model.DefaultMenu
 
 /**
  * Thin SQLiteOpenHelper: schema creation, upgrade and first-run seed only.
@@ -61,8 +62,9 @@ class AppDatabase private constructor(context: Context) :
 
     /**
      * One blank profile row and one blank printer row so updates never miss,
-     * plus the four categories every canteen turns out to need. They can be
-     * renamed or deleted; they exist so the first item has somewhere to go.
+     * plus a starter menu, so a new canteen can take an order on day one
+     * instead of typing forty items in first. All of it is editable and
+     * deletable; none of it is assumed to be right for a given kitchen.
      */
     private fun seed(db: SQLiteDatabase) {
         db.insert(DbContract.TABLE_PROFILE, null, ContentValues().apply {
@@ -71,11 +73,31 @@ class AppDatabase private constructor(context: Context) :
         db.insert(DbContract.TABLE_PRINTER, null, ContentValues().apply {
             put(DbContract.Printer.ID, 1)
         })
-        listOf("Breakfast", "Meals", "Snacks", "Beverages").forEachIndexed { index, name ->
-            db.insert(DbContract.TABLE_CATEGORY, null, ContentValues().apply {
+        val categoryIds = mutableMapOf<String, Long>()
+        DefaultMenu.categories.forEachIndexed { index, name ->
+            val id = db.insert(DbContract.TABLE_CATEGORY, null, ContentValues().apply {
                 put(DbContract.Category.NAME, name)
                 put(DbContract.Category.SORT, index + 1)
                 put(DbContract.Category.ACTIVE, 1)
+            })
+            categoryIds[name] = id
+        }
+
+        val sort = mutableMapOf<String, Int>()
+        DefaultMenu.items.forEach { starter ->
+            val categoryId = categoryIds[starter.category] ?: return@forEach
+            val order = (sort[starter.category] ?: 0) + 1
+            sort[starter.category] = order
+            db.insert(DbContract.TABLE_ITEM, null, ContentValues().apply {
+                put(DbContract.Item.CATEGORY, categoryId)
+                put(DbContract.Item.NAME, starter.name)
+                put(DbContract.Item.SHORT_CODE, starter.shortCode)
+                put(DbContract.Item.PRICE, starter.price)
+                put(DbContract.Item.HALF_PRICE, starter.halfPrice)
+                put(DbContract.Item.HAS_HALF, if (starter.hasHalf) 1 else 0)
+                put(DbContract.Item.IS_VEG, if (starter.isVeg) 1 else 0)
+                put(DbContract.Item.AVAILABLE, 1)
+                put(DbContract.Item.SORT, order)
             })
         }
     }

@@ -71,7 +71,7 @@
             android:background="@drawable/bg_dashed"
             android:gravity="center"
             android:padding="@dimen/gap_xl"
-            android:text="No items yet. Tap Add item, or import a CSV."
+            android:text="No items yet.\n\nTap here to load the starter menu, or use Add item."
             android:visibility="gone"/>
 
         <com.google.android.material.button.MaterialButton

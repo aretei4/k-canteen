@@ -77,6 +77,9 @@ class MenuMasterFragment : Fragment() {
         binding.header.btnAction.setOnClickListener { csvMenu() }
 
         binding.btnAdd.setOnClickListener { host.show(EditItemFragment.newInstance(0)) }
+        // On an empty menu the fastest way out is the starter list, so the
+        // empty state is the button rather than just a sentence.
+        binding.txtEmpty.setOnClickListener { if (items.isEmpty()) addStarterMenu() }
         binding.edtSearch.addTextChangedListener(SimpleWatcher { render() })
     }
 
@@ -194,10 +197,12 @@ class MenuMasterFragment : Fragment() {
                     "Set half prices in bulk",
                     "Import from a CSV file",
                     "Export this menu",
-                    "Save a sample template"
+                    "Save a sample template",
+                    "Add the starter menu"
                 )
             ) { _, which ->
                 when (which) {
+                    4 -> addStarterMenu()
                     0 -> bulkHalfPrice()
                     1 -> importCsv.launch(
                         Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -214,6 +219,25 @@ class MenuMasterFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    /**
+     * Tops the menu up from the built-in starter list. Items already on the
+     * menu are left exactly as they are, so this cannot overwrite a price
+     * the owner has set.
+     */
+    private fun addStarterMenu() {
+        lifecycleScope.launch {
+            val added = withContext(Dispatchers.IO) { host.repo.menu.addStarterMenu() }
+            toast(
+                when (added) {
+                    0 -> "Everything in the starter menu is already here"
+                    1 -> "1 item added"
+                    else -> "$added items added"
+                }
+            )
+            load()
+        }
     }
 
     /**
