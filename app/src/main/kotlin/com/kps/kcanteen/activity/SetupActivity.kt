@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.kps.kcanteen.R
 import com.kps.kcanteen.database.Repo
 import com.kps.kcanteen.databinding.ActivitySetupBinding
+import com.kps.kcanteen.util.Prefs
 import com.kps.kcanteen.util.brandSystemBars
 import com.kps.kcanteen.util.padForSystemBars
 import com.kps.kcanteen.fragment.SetupOwnerFragment
@@ -74,13 +75,31 @@ class SetupActivity : AppCompatActivity() {
     }
 
     /** Setup complete — sign in, or go straight back to Settings. */
+    /**
+     * Setup used to hand straight over to the PIN screen, which asked the
+     * owner for the four digits they had typed a moment earlier. With
+     * "Ask PIN when app opens" off, which is the default, the app should
+     * open on Home here too, exactly as it does on every later start.
+     */
     fun finishSetup() {
         if (model.editing) {
             finish()
             return
         }
-        startActivity(Intent(this, LoginActivity::class.java))
-        finishAffinity()
+        lifecycleScope.launch {
+            val next = withContext(Dispatchers.IO) {
+                val repo = Repo.get(this@SetupActivity)
+                val owner = repo.users.owner()
+                if (!repo.profile.get().askPinOnOpen && owner != null) {
+                    Prefs(this@SetupActivity).currentUserId = owner.id
+                    MainActivity::class.java
+                } else {
+                    LoginActivity::class.java
+                }
+            }
+            startActivity(Intent(this@SetupActivity, next))
+            finishAffinity()
+        }
     }
 
     companion object {
