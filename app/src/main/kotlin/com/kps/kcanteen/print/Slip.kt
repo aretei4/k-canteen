@@ -65,8 +65,18 @@ class SlipWriter(val cols: Int) {
 
     fun rule(ch: Char = '-') = apply { lines += SlipLine(ch.toString().repeat(cols)) }
 
+    /**
+     * Long text wraps instead of being cut. Slip.render() trims anything
+     * past the paper width, which silently ate the end of KOT lines like
+     * "1 x Chicken Biryani Special (Half)".
+     */
     fun left(text: String, bold: Boolean = false) = apply {
-        text.split("\n").forEach { lines += SlipLine(it, Align.LEFT, bold, raster = needsRaster(it)) }
+        text.split("\n").forEach { paragraph ->
+            wrapWords(paragraph, cols, cols - 2).forEachIndexed { index, piece ->
+                val out = if (index == 0) piece else "  $piece"
+                lines += SlipLine(out, Align.LEFT, bold, raster = needsRaster(out))
+            }
+        }
     }
 
     fun center(text: String, bold: Boolean = false, big: Boolean = false) = apply {
@@ -96,14 +106,46 @@ class SlipWriter(val cols: Int) {
         val rateW = if (cols >= 48) 8 else 5
         val amtW = if (cols >= 48) 9 else 6
         val nameW = cols - qtyW - rateW - amtW - 1
-        val head = name.take(nameW)
-        val row = head.padEnd(nameW + 1) +
+
+        val parts = wrapWords(name, nameW, cols - 2)
+        val row = parts.first().padEnd(nameW + 1) +
             qty.padStart(qtyW) + rate.padStart(rateW) + amount.padStart(amtW)
         lines += SlipLine(row, Align.LEFT, raster = needsRaster(row))
-        if (name.length > nameW) {
-            val rest = "  " + name.substring(nameW).take(cols - 2)
-            lines += SlipLine(rest, Align.LEFT, raster = needsRaster(rest))
+        parts.drop(1).forEach { rest ->
+            val cont = "  $rest"
+            lines += SlipLine(cont, Align.LEFT, raster = needsRaster(cont))
         }
+    }
+
+    /**
+     * Breaks a name at spaces so it never gets cut mid-word.
+     *
+     * 58 mm paper leaves 17 characters for the item name, and
+     * "Chicken Curry (Half)" is twenty. Cutting blindly printed
+     * "Chicken Curry (Ha", which tells a guest nothing about what they
+     * were charged for. A word with nowhere to break is still cut, since
+     * there is no alternative.
+     */
+    private fun wrapWords(text: String, firstWidth: Int, restWidth: Int): List<String> {
+        val clean = text.trim()
+        if (clean.length <= firstWidth) return listOf(clean)
+
+        val out = mutableListOf<String>()
+        var remaining = clean
+        var width = firstWidth
+        while (remaining.isNotEmpty() && out.size < 4) {
+            if (remaining.length <= width) {
+                out += remaining
+                break
+            }
+            val space = remaining.lastIndexOf(' ', width)
+            val take = if (space > 0) space else width
+            out += remaining.substring(0, take).trimEnd()
+            remaining = remaining.substring(take).trimStart()
+            width = restWidth
+        }
+        if (remaining.isNotEmpty() && out.size >= 4) out += remaining.take(restWidth)
+        return out
     }
 
     /** Column header for the item block. */
@@ -112,8 +154,10 @@ class SlipWriter(val cols: Int) {
     }
 
     fun note(text: String) = apply {
-        val row = "  * " + text.take(cols - 4)
-        lines += SlipLine(row, Align.LEFT, raster = needsRaster(row))
+        wrapWords(text, cols - 4, cols - 4).forEachIndexed { index, piece ->
+            val row = if (index == 0) "  * $piece" else "    $piece"
+            lines += SlipLine(row, Align.LEFT, raster = needsRaster(row))
+        }
     }
 
     fun qr(data: String, caption: String = "") = apply {
