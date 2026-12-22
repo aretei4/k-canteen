@@ -21,8 +21,17 @@ data class Profile(
     val billYear: Int = 0,
     val billSeq: Int = 0,
     val dayCutoffHour: Int = 5,
-    val setupDone: Boolean = false
+    val setupDone: Boolean = false,
+    /** FR change CR-1: off means the app opens straight to Home as owner. */
+    val askPinOnOpen: Boolean = false,
+    /** Percent x 100. A discount above this needs the owner's PIN. */
+    val discountLimitBp: Int = 1000
 ) {
+    val discountLimitText: String
+        get() = (discountLimitBp / 100.0).let {
+            if (it % 1.0 == 0.0) "${it.toInt()}" else "$it"
+        }
+
     val gstRateText: String
         get() = (gstRateBp / 100.0).let { if (it % 1.0 == 0.0) "${it.toInt()}" else "$it" }
     /** Half the rate, as CGST and SGST each take half. */

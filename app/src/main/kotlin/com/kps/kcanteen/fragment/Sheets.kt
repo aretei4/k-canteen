@@ -125,8 +125,14 @@ class DiscountSheet : BottomSheetDialogFragment() {
     private var subtotal = 0L
     private var type = DiscountType.PERCENT
     private var value = 0L
-    private var needsOwnerPin = false
+    /** Percent x 100 a cashier may give unaided. */
+    private var limitBp = 1000
+    private var alreadyVerified = false
     private var onDone: ((DiscountType, Long) -> Unit)? = null
+
+    /** A discount counts as "big" once it passes the canteen's own limit. */
+    private fun overLimit(off: Long): Boolean =
+        subtotal > 0 && off * 10_000 / subtotal > limitBp
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -143,8 +149,6 @@ class DiscountSheet : BottomSheetDialogFragment() {
                 else Money.plain(value)
             )
         }
-        binding.boxOwnerPin.visible(needsOwnerPin)
-
         binding.optPercent.setOnClickListener { type = DiscountType.PERCENT; render() }
         binding.optAmount.setOnClickListener { type = DiscountType.AMOUNT; render() }
         binding.edtValue.addTextChangedListener(SimpleWatcher { render() })
@@ -170,8 +174,13 @@ class DiscountSheet : BottomSheetDialogFragment() {
             if (type == DiscountType.AMOUNT) R.drawable.bg_chip_on_brand else R.drawable.bg_chip_off
         )
         val off = GstCalc.discountFor(subtotal, type, parsed())
-        binding.txtEffect.text =
-            if (off <= 0) "Enter a value" else "Takes off ${Money.rs(off)}"
+        val needsPin = overLimit(off) && !alreadyVerified
+        binding.boxOwnerPin.visible(needsPin)
+        binding.txtEffect.text = when {
+            off <= 0 -> "Enter a value"
+            needsPin -> "Takes off ${Money.rs(off)}  .  over the ${limitBp / 100}% limit"
+            else -> "Takes off ${Money.rs(off)}"
+        }
     }
 
     private fun apply() {
@@ -184,10 +193,10 @@ class DiscountSheet : BottomSheetDialogFragment() {
             toast("A discount cannot be more than 100%")
             return
         }
-        if (needsOwnerPin) {
+        val off = GstCalc.discountFor(subtotal, type, amount)
+        if (overLimit(off) && !alreadyVerified) {
             val pin = binding.edtOwnerPin.text?.toString().orEmpty()
-            val ok = Repo.get(requireContext()).users.verifyOwnerPin(pin)
-            if (!ok) {
+            if (!Repo.get(requireContext()).users.verifyOwnerPin(pin)) {
                 binding.edtOwnerPin.error = "Owner PIN does not match"
                 return
             }
@@ -206,13 +215,15 @@ class DiscountSheet : BottomSheetDialogFragment() {
             subtotal: Long,
             type: DiscountType,
             value: Long,
-            needsOwnerPin: Boolean,
+            limitBp: Int,
+            alreadyVerified: Boolean,
             onDone: (DiscountType, Long) -> Unit
         ) = DiscountSheet().apply {
             this.subtotal = subtotal
             this.type = if (type == DiscountType.NONE) DiscountType.PERCENT else type
             this.value = value
-            this.needsOwnerPin = needsOwnerPin
+            this.limitBp = limitBp
+            this.alreadyVerified = alreadyVerified
             this.onDone = onDone
         }
     }

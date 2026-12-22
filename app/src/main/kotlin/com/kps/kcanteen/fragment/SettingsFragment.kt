@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -13,10 +14,14 @@ import com.kps.kcanteen.activity.MainActivity
 import com.kps.kcanteen.activity.SetupActivity
 import com.kps.kcanteen.databinding.FragmentSettingsBinding
 import com.kps.kcanteen.databinding.RowSettingBinding
+import com.kps.kcanteen.databinding.RowSettingSwitchBinding
 import com.kps.kcanteen.model.GstMode
 import com.kps.kcanteen.util.DateUtil
 import com.kps.kcanteen.util.LicenceCheck
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.kps.kcanteen.util.confirm
+import com.kps.kcanteen.util.requireOwnerPin
+import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -53,6 +58,7 @@ class SettingsFragment : Fragment() {
                 val profile = repo.profile.get()
                 val printer = repo.printer.get()
                 Info(
+                    profile = profile,
                     canteen = profile.name,
                     gst = when (profile.gstMode) {
                         GstMode.NONE -> "No GST"
@@ -109,7 +115,27 @@ class SettingsFragment : Fragment() {
             host.show(BackupFragment())
         }
         row(R.drawable.ic_reports, "Reports", "Sales, items, payments") {
-            host.show(ReportsFragment())
+            host.openReports()
+        }
+
+        section("Security")
+        switchRow(
+            icon = R.drawable.ic_user,
+            title = "Ask PIN when app opens",
+            subtitle = if (info.profile.askPinOnOpen) {
+                "On  .  the PIN screen shows at start-up"
+            } else {
+                "Off  .  opens straight to Home as owner"
+            },
+            checked = info.profile.askPinOnOpen
+        ) { wanted -> setAskPin(wanted) }
+
+        row(
+            R.drawable.ic_cash,
+            "Discount a cashier may give",
+            "Up to ${info.profile.discountLimitText}%  .  above this needs the owner PIN"
+        ) {
+            editDiscountLimit(info.profile.discountLimitBp)
         }
 
         section("Account")
@@ -133,6 +159,90 @@ class SettingsFragment : Fragment() {
         ) { }
     }
 
+    /**
+     * Turning the PIN off is the one direction that weakens things, so it
+     * asks for the PIN first. Turning it on needs a PIN to exist, which
+     * first-run setup guarantees, but an imported database might not.
+     */
+    private fun setAskPin(wanted: Boolean) {
+        if (!wanted) {
+            // Weakening the lock is confirmed every time, even if the owner
+            // signed in with their PIN a minute ago.
+            requireContext().requireOwnerPin(
+                reason = "Confirm before the app stops asking for a PIN at start-up.",
+                always = true
+            ) {
+                applyAskPin(false)
+            }
+            return
+        }
+        lifecycleScope.launch {
+            val hasOwner = withContext(Dispatchers.IO) { host.repo.users.owner() != null }
+            if (!hasOwner) {
+                toast("Set an owner PIN first")
+                build()
+                return@launch
+            }
+            applyAskPin(true)
+        }
+    }
+
+    private fun applyAskPin(ask: Boolean) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { host.repo.profile.setAskPinOnOpen(ask) }
+            toast(if (ask) "The PIN screen will show at start-up" else "The app will open straight to Home")
+            build()
+        }
+    }
+
+    private fun editDiscountLimit(currentBp: Int) {
+        val input = EditText(requireContext()).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setText((currentBp / 100).toString())
+            hint = "Percent"
+            setPadding(48, 32, 48, 32)
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Discount a cashier may give")
+            .setMessage("Anything above this needs the owner's PIN.")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                val percent = input.text?.toString()?.trim()?.toIntOrNull()
+                if (percent == null || percent !in 0..100) {
+                    toast("Enter a percentage between 0 and 100")
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) {
+                        host.repo.profile.setDiscountLimit(percent * 100)
+                    }
+                    build()
+                }
+            }
+            .show()
+    }
+
+    private fun switchRow(
+        icon: Int,
+        title: String,
+        subtitle: String,
+        checked: Boolean,
+        onChange: (Boolean) -> Unit
+    ) {
+        val row = RowSettingSwitchBinding.inflate(layoutInflater, binding.listSettings, false)
+        row.img.setImageResource(icon)
+        row.txtTitle.text = title
+        row.txtSub.text = subtitle
+        row.sw.setOnCheckedChangeListener(null)
+        row.sw.isChecked = checked
+        row.sw.setOnCheckedChangeListener { _, value ->
+            if (value != checked) onChange(value)
+        }
+        row.root.setOnClickListener { row.sw.toggle() }
+        binding.listSettings.addView(row.root)
+    }
+
     private fun section(title: String) {
         val label = LayoutInflater.from(requireContext())
             .inflate(R.layout.view_section_label, binding.listSettings, false) as TextView
@@ -151,6 +261,7 @@ class SettingsFragment : Fragment() {
     }
 
     private data class Info(
+        val profile: com.kps.kcanteen.model.Profile,
         val canteen: String,
         val gst: String,
         val billFormat: String,

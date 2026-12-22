@@ -145,6 +145,7 @@ class LoginActivity : AppCompatActivity() {
             val ok = withContext(Dispatchers.IO) { PinUtil.verify(entered, user.pinHash) }
             if (ok) {
                 prefs.currentUserId = user.id
+                com.kps.kcanteen.KCanteenApp.instance.ownerPinVerified = user.isOwner
                 startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                 finish()
             } else {

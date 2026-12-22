@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.kps.kcanteen.database.Repo
+import com.kps.kcanteen.util.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,11 +20,27 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         lifecycleScope.launch {
-            val needsSetup = withContext(Dispatchers.IO) {
+            // CR-1: with "Ask PIN when app opens" off, a one-person canteen
+            // should not have to type four digits to sell a cup of tea.
+            val next = withContext(Dispatchers.IO) {
                 val repo = Repo.get(this@SplashActivity)
-                !repo.profile.isSetupDone() || repo.users.count() == 0
+                when {
+                    !repo.profile.isSetupDone() || repo.users.count() == 0 ->
+                        SetupActivity::class.java
+
+                    repo.profile.get().askPinOnOpen -> LoginActivity::class.java
+
+                    else -> {
+                        val owner = repo.users.owner()
+                        if (owner == null) {
+                            LoginActivity::class.java
+                        } else {
+                            Prefs(this@SplashActivity).currentUserId = owner.id
+                            MainActivity::class.java
+                        }
+                    }
+                }
             }
-            val next = if (needsSetup) SetupActivity::class.java else LoginActivity::class.java
             startActivity(Intent(this@SplashActivity, next))
             finish()
             overridePendingTransition(0, 0)

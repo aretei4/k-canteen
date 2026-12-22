@@ -44,6 +44,9 @@ class CartFragment : Fragment() {
     private var totals = BillTotals()
     private var printKot = false
 
+    /** Signing in with the owner's PIN counts; opening without one does not. */
+    private val ownerVerified get() = com.kps.kcanteen.KCanteenApp.instance.ownerPinVerified
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
@@ -186,7 +189,7 @@ class CartFragment : Fragment() {
         ReasonSheet.newInstance(
             title = "Cancel ${line.displayName}?",
             message = "It has already gone to the kitchen, so the owner PIN is needed.",
-            needsOwnerPin = host.signedIn?.isOwner != true
+            needsOwnerPin = !ownerVerified
         ) { reason ->
             runUpdate { host.repo.orders.cancelLine(line.id, reason) }
         }.show(parentFragmentManager, "cancel-line")
@@ -218,8 +221,10 @@ class CartFragment : Fragment() {
             subtotal = subtotal,
             type = state.discountType,
             value = state.discountValue,
-            // A cashier may give a small discount; past the limit it is the owner's call.
-            needsOwnerPin = host.signedIn?.isOwner != true
+            // A small discount is the cashier's call; past the canteen's
+            // limit it is the owner's, however the app was opened.
+            limitBp = profile.discountLimitBp,
+            alreadyVerified = ownerVerified
         ) { type, value ->
             state.discountType = type
             state.discountValue = value
@@ -240,7 +245,7 @@ class CartFragment : Fragment() {
         ReasonSheet.newInstance(
             title = "Cancel this order?",
             message = "The order stays on record with the reason and your name.",
-            needsOwnerPin = sentToKitchen && host.signedIn?.isOwner != true
+            needsOwnerPin = sentToKitchen && !ownerVerified
         ) { reason ->
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) { host.repo.orders.cancelOrder(state.orderId, reason) }

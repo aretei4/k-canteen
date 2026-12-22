@@ -40,6 +40,8 @@ object DbContract {
         const val BILL_SEQ    = "bill_seq"
         const val DAY_CUTOFF  = "day_cutoff_hour"   // business date rolls over here
         const val SETUP_DONE  = "setup_done"
+        const val ASK_PIN     = "ask_pin_on_open"   // 0 = open straight to Home
+        const val DISC_LIMIT  = "discount_limit_bp" // percent x 100 a cashier may give
 
         const val CREATE = """
             CREATE TABLE $TABLE_PROFILE (
@@ -61,8 +63,16 @@ object DbContract {
                 $BILL_YEAR   INTEGER NOT NULL DEFAULT 0,
                 $BILL_SEQ    INTEGER NOT NULL DEFAULT 0,
                 $DAY_CUTOFF  INTEGER NOT NULL DEFAULT 5,
-                $SETUP_DONE  INTEGER NOT NULL DEFAULT 0
+                $SETUP_DONE  INTEGER NOT NULL DEFAULT 0,
+                $ASK_PIN     INTEGER NOT NULL DEFAULT 0,
+                $DISC_LIMIT  INTEGER NOT NULL DEFAULT 1000
             )"""
+
+        /** Added in schema v2. */
+        val MIGRATE_V2 = listOf(
+            "ALTER TABLE $TABLE_PROFILE ADD COLUMN $ASK_PIN INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE $TABLE_PROFILE ADD COLUMN $DISC_LIMIT INTEGER NOT NULL DEFAULT 1000"
+        )
     }
 
     // ── app_user ───────────────────────────────────────────────────────────

@@ -8,9 +8,11 @@ import com.kps.kcanteen.R
 import com.kps.kcanteen.database.Repo
 import com.kps.kcanteen.databinding.ActivityMainBinding
 import com.kps.kcanteen.fragment.HomeFragment
+import com.kps.kcanteen.fragment.ReportsFragment
 import com.kps.kcanteen.model.Role
 import com.kps.kcanteen.model.User
 import com.kps.kcanteen.util.Prefs
+import com.kps.kcanteen.util.requireOwnerPin
 import com.kps.kcanteen.util.brandSystemBars
 import com.kps.kcanteen.util.padForSystemBars
 
@@ -63,7 +65,13 @@ class MainActivity : AppCompatActivity() {
 
     val isOwner: Boolean get() = signedIn?.role == Role.OWNER
 
+    /** Reports are owner-only (CR-1). */
+    fun openReports() {
+        requireOwnerPin("Reports are for the owner.") { show(ReportsFragment()) }
+    }
+
     fun signOut() {
+        com.kps.kcanteen.KCanteenApp.instance.ownerPinVerified = false
         prefs.signOut()
         startActivity(Intent(this, LoginActivity::class.java))
         finishAffinity()

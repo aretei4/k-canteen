@@ -17,7 +17,7 @@ class AppDatabase private constructor(context: Context) :
     companion object {
         private const val TAG = "AppDatabase"
         const val DB_NAME = "kcanteen.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
 
         @Volatile private var instance: AppDatabase? = null
 
@@ -49,10 +49,23 @@ class AppDatabase private constructor(context: Context) :
         Log.d(TAG, "database created")
     }
 
+    /**
+     * Migrations only ever add. A canteen that has been billing for a year
+     * must come through an update with every bill intact, so nothing here
+     * drops or recreates a table.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // v1 is the first shipped schema; future versions add migrations here
-        // rather than dropping, so nobody loses a year of bills to an update.
-        Log.w(TAG, "no migration path $oldVersion -> $newVersion")
+        Log.i(TAG, "migrating database $oldVersion -> $newVersion")
+        if (oldVersion < 2) {
+            DbContract.Profile.MIGRATE_V2.forEach { sql ->
+                try {
+                    db.execSQL(sql)
+                } catch (e: Exception) {
+                    // A column already there is not a failure worth crashing on.
+                    Log.w(TAG, "v2 migration step skipped: ${e.message}")
+                }
+            }
+        }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {

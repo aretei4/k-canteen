@@ -53,6 +53,44 @@ fun View.padForSystemBars() {
     ViewCompat.requestApplyInsets(this)
 }
 
+/**
+ * Asks for the owner's PIN unless they proved it at sign-in this run.
+ * Used by the three things that stay the owner's call however the app was
+ * opened: cancelling after a KOT, a discount over the limit, and reports.
+ */
+fun Context.requireOwnerPin(
+    reason: String,
+    /** True for an action that must be confirmed every single time. */
+    always: Boolean = false,
+    onVerified: () -> Unit
+) {
+    if (!always && com.kps.kcanteen.KCanteenApp.instance.ownerPinVerified) {
+        onVerified()
+        return
+    }
+    val input = android.widget.EditText(this).apply {
+        inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+            android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        filters = arrayOf(android.text.InputFilter.LengthFilter(4))
+        hint = "4-digit owner PIN"
+        setPadding(48, 32, 48, 32)
+    }
+    MaterialAlertDialogBuilder(this)
+        .setTitle("Owner PIN")
+        .setMessage(reason)
+        .setView(input)
+        .setNegativeButton("Cancel", null)
+        .setPositiveButton("Confirm") { _, _ ->
+            val pin = input.text?.toString().orEmpty()
+            if (com.kps.kcanteen.database.Repo.get(this).users.verifyOwnerPin(pin)) {
+                onVerified()
+            } else {
+                toast("Owner PIN does not match")
+            }
+        }
+        .show()
+}
+
 /** Small view helpers used across screens. */
 
 fun Context.toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

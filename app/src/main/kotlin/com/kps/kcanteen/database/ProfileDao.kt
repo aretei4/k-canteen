@@ -30,7 +30,9 @@ class ProfileDao(private val helper: AppDatabase) {
                 billYear = c.int(P.BILL_YEAR),
                 billSeq = c.int(P.BILL_SEQ),
                 dayCutoffHour = c.int(P.DAY_CUTOFF, 5),
-                setupDone = c.bool(P.SETUP_DONE)
+                setupDone = c.bool(P.SETUP_DONE),
+                askPinOnOpen = c.bool(P.ASK_PIN),
+                discountLimitBp = c.int(P.DISC_LIMIT, 1000)
             )
         } ?: Profile()
 
@@ -52,6 +54,8 @@ class ProfileDao(private val helper: AppDatabase) {
             put(P.BILL_PREFIX, p.billPrefix)
             put(P.DAY_CUTOFF, p.dayCutoffHour)
             put(P.SETUP_DONE, p.setupDone.toInt())
+            put(P.ASK_PIN, p.askPinOnOpen.toInt())
+            put(P.DISC_LIMIT, p.discountLimitBp)
         }
         val db = helper.writableDatabase
         val rows = db.update(DbContract.TABLE_PROFILE, cv, "${P.ID}=1", null)
@@ -59,6 +63,20 @@ class ProfileDao(private val helper: AppDatabase) {
             cv.put(P.ID, 1)
             db.insert(DbContract.TABLE_PROFILE, null, cv)
         }
+    }
+
+    fun setAskPinOnOpen(ask: Boolean) {
+        helper.writableDatabase.execSQL(
+            "UPDATE ${DbContract.TABLE_PROFILE} SET ${P.ASK_PIN}=? WHERE ${P.ID}=1",
+            arrayOf<Any>(if (ask) 1 else 0)
+        )
+    }
+
+    fun setDiscountLimit(percentBp: Int) {
+        helper.writableDatabase.execSQL(
+            "UPDATE ${DbContract.TABLE_PROFILE} SET ${P.DISC_LIMIT}=? WHERE ${P.ID}=1",
+            arrayOf<Any>(percentBp.coerceIn(0, 10_000))
+        )
     }
 
     fun markSetupDone() {

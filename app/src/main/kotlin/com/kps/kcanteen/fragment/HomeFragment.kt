@@ -42,7 +42,7 @@ class HomeFragment : Fragment() {
         binding.btnSeeAll.setOnClickListener { host.show(OpenOrdersFragment()) }
 
         quickAction(binding.actReports.root, R.drawable.ic_reports, "Reports") {
-            host.show(ReportsFragment())
+            host.openReports()
         }
         quickAction(binding.actDayEnd.root, R.drawable.ic_moon, "Day end") {
             host.show(DayEndFragment())
