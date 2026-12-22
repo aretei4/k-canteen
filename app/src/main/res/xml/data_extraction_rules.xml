@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android's own cloud backup is off for this app (allowBackup="false").
+
+    It used to be on, and it quietly put the bill database back whenever the
+    app was reinstalled. Two things went wrong with that. The starter menu is
+    planted when the database file is created, so a restored file meant it was
+    never planted and a "fresh" install opened with an old menu. Worse for a
+    billing app, a reinstall could resurrect closed days and already-used bill
+    numbers without anyone being told.
+
+    The canteen's own Backup and restore screen is the supported way to move
+    data to another phone, because the owner chooses when it happens and can
+    see the file. Phone-to-phone transfer is left alone: that is a deliberate
+    act, not a silent one.
+-->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="database" path="kcanteen.db"/>
         <exclude domain="sharedpref" path="kcanteen_secure.xml"/>
     </cloud-backup>
     <device-transfer>
