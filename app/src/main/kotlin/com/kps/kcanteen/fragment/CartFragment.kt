@@ -22,6 +22,7 @@ import com.kps.kcanteen.print.PrintService
 import com.kps.kcanteen.util.DateUtil
 import com.kps.kcanteen.util.GstCalc
 import com.kps.kcanteen.util.Money
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -170,6 +171,7 @@ class CartFragment : Fragment() {
      * cancellation with a reason after (FR-3.7).
      */
     private fun changeQty(line: OrderLine, qty: Int) {
+        if (!canEdit()) return
         if (qty <= 0) {
             if (line.kotNo > 0) {
                 cancelLine(line)
@@ -196,6 +198,7 @@ class CartFragment : Fragment() {
     }
 
     private fun openLineOptions(line: OrderLine) {
+        if (!canEdit()) return
         lifecycleScope.launch {
             val item = withContext(Dispatchers.IO) { host.repo.menu.itemById(line.itemId) }
                 ?: MenuItem(id = line.itemId, name = line.name, price = line.rate)
@@ -216,6 +219,7 @@ class CartFragment : Fragment() {
     }
 
     private fun editDiscount() {
+        if (!canEdit()) return
         val subtotal = lines.sumOf { it.amount }
         DiscountSheet.newInstance(
             subtotal = subtotal,
@@ -233,6 +237,7 @@ class CartFragment : Fragment() {
     }
 
     private fun editCustomer() {
+        if (!canEdit()) return
         CustomerSheet.newInstance(state.customerName, state.customerPhone) { name, phone ->
             state.customerName = name
             state.customerPhone = phone
@@ -241,6 +246,7 @@ class CartFragment : Fragment() {
     }
 
     private fun cancelOrder() {
+        if (!canEdit()) return
         val sentToKitchen = lines.any { it.kotNo > 0 }
         ReasonSheet.newInstance(
             title = "Cancel this order?",
@@ -256,6 +262,7 @@ class CartFragment : Fragment() {
     }
 
     private fun addMore() {
+        if (!canEdit()) return
         host.show(NewOrderFragment())
     }
 
@@ -268,6 +275,7 @@ class CartFragment : Fragment() {
                 host.finish()
                 return@launch
             }
+            if (!canEdit()) return@launch
             val fresh = lines.filter { it.kotNo == 0 }
             if (fresh.isEmpty()) {
                 toast("Nothing new for the kitchen")
@@ -283,6 +291,7 @@ class CartFragment : Fragment() {
     }
 
     private fun goToPayment() {
+        if (!canEdit()) return
         if (lines.isEmpty()) {
             toast("Add an item first")
             return

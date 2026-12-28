@@ -8,6 +8,11 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // The KPS licence library, kept in the project so it builds on any machine.
+        maven {
+            url = uri("$rootDir/libs-maven")
+            content { includeGroup 'com.kpsnextech' }
+        }
         google()
         mavenCentral()
     }

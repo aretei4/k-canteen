@@ -15,6 +15,7 @@ import com.kps.kcanteen.model.GstMode
 import com.kps.kcanteen.model.MenuItem
 import com.kps.kcanteen.model.Profile
 import com.kps.kcanteen.util.Money
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.confirm
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
@@ -128,6 +129,7 @@ class EditItemFragment : Fragment() {
     }
 
     private fun save() {
+        if (!canEdit()) return
         val name = binding.edtName.text?.toString()?.trim().orEmpty()
         if (name.isBlank()) {
             binding.edtName.error = "Name is needed"
@@ -188,6 +190,7 @@ class EditItemFragment : Fragment() {
     /** Hard delete only while the item has never been billed (FR-2.2). */
     private fun confirmDelete() {
         val existing = item ?: return
+        if (!canEdit()) return
         if (existing.billedOnce) {
             requireContext().confirm(
                 title = "Cannot delete ${existing.name}",

@@ -26,7 +26,7 @@ Package `com.kps.kcanteen` · Kotlin · MVVM · XML + ViewBinding · raw SQLite
 | FR-5 Payments | Cash (with change), UPI, Card; optional static UPI QR printed on the bill |
 | FR-6 Day-end | Sales, bill count, payment split, discounts, cancellations, open-order warning, cash count with short/excess, close locks the day, carries open orders forward, prints a summary and writes a backup |
 | FR-7 Reports | Date range, day-by-day bar chart, item-wise, category-wise, payment-mode; export CSV, share PDF, print to the thermal printer |
-| FR-8 Users & data | PIN login with hashed PINs, owner PIN gate on cancels and discounts, local backup/restore, `LicenceCheck` hook |
+| FR-8 Users & data | PIN login with hashed PINs, owner PIN gate on cancels and discounts, local backup/restore, 60-day offline trial through `LicenceCheck` |
 
 ## Deliberately not in this build (Phase 2 / 3)
 
@@ -67,6 +67,12 @@ prices in bulk**, as a percentage of each full price.
 
 **Business date, not calendar date.** A 1 a.m. order on a night shift belongs
 to the previous day, up to the canteen's cutoff hour (default 05:00).
+
+**Every create or edit starts with `canEdit()`.** When the trial ends the app
+becomes view only; reports, exports, reprints and backups go on working. The
+trial is offline (`Provider.LOCAL_TRIAL` in `LicenceCheck`), so only an app
+update can end view-only mode. The library is `libs-maven/`, built from the
+separate kps-license project.
 
 **Odia on thermal paper.** Thermal printers have no Odia code page, so any
 line containing non-Latin characters is drawn to a 1-bit bitmap and sent as a

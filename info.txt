@@ -1,0 +1,4 @@
+https://d-9f677d4c8b.awsapps.com/start-Maapma$2025-subashrout
+psql -U postgres -d testqualcy < qualcy-test-server.dbdump
+: admin11, password: 1234@abcd
+pg_dump -U your_username -d your_database -f "C:\path\to\backup.sql"

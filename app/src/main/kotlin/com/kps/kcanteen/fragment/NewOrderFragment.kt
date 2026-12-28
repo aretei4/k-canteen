@@ -19,6 +19,7 @@ import com.kps.kcanteen.model.OrderLine
 import com.kps.kcanteen.model.OrderType
 import com.kps.kcanteen.model.Portion
 import com.kps.kcanteen.util.Money
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
 import kotlinx.coroutines.Dispatchers
@@ -191,6 +192,7 @@ class NewOrderFragment : Fragment() {
 
     /** Creates the order lazily, then writes the line straight to the table. */
     private fun add(item: MenuItem, portion: Portion, note: String) {
+        if (!canEdit()) return
         lifecycleScope.launch {
             val repo = host.repo
             val id = withContext(Dispatchers.IO) {
@@ -217,6 +219,7 @@ class NewOrderFragment : Fragment() {
     }
 
     private fun removeOne(item: MenuItem) {
+        if (!canEdit()) return
         val id = state.orderId
         if (id <= 0) return
         lifecycleScope.launch {
@@ -254,6 +257,7 @@ class NewOrderFragment : Fragment() {
     }
 
     private fun review() {
+        if (!canEdit()) return
         if (state.orderType != OrderType.TAKEAWAY && state.seat.isBlank()) {
             binding.edtSeat.error = "Needed"
             toast(

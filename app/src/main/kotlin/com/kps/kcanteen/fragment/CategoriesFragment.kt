@@ -13,6 +13,7 @@ import com.kps.kcanteen.activity.MainActivity
 import com.kps.kcanteen.databinding.FragmentSettingsBinding
 import com.kps.kcanteen.databinding.RowSettingBinding
 import com.kps.kcanteen.model.Category
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.confirm
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
@@ -72,6 +73,7 @@ class CategoriesFragment : Fragment() {
     }
 
     private fun edit(category: Category?) {
+        if (!canEdit()) return
         val input = EditText(requireContext()).apply {
             setText(category?.name.orEmpty())
             hint = "Category name"
@@ -99,6 +101,7 @@ class CategoriesFragment : Fragment() {
     }
 
     private fun remove(category: Category) {
+        if (!canEdit()) return
         if (category.itemCount > 0) {
             toast("Move or delete its ${category.itemCount} items first")
             return

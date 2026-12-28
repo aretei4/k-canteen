@@ -14,6 +14,7 @@ import com.kps.kcanteen.model.User
 import com.kps.kcanteen.util.Prefs
 import com.kps.kcanteen.util.requireOwnerPin
 import com.kps.kcanteen.util.brandSystemBars
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.padForSystemBars
 
 /**
@@ -78,6 +79,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun startNewOrder() {
+        if (!canEdit()) return
         startActivity(Intent(this, OrderActivity::class.java))
     }
 

@@ -18,6 +18,7 @@ import com.kps.kcanteen.print.PrintService
 import com.kps.kcanteen.util.DateUtil
 import com.kps.kcanteen.util.Money
 import com.kps.kcanteen.util.confirm
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
 import kotlinx.coroutines.Dispatchers
@@ -143,7 +144,7 @@ class DayEndFragment : Fragment() {
     }
 
     private fun confirmClose() {
-        if (closing) return
+        if (closing || !canEdit()) return
         val open = summary.openOrders
         val message = buildString {
             append("Today's ${summary.billCount} bills will be locked. ")

@@ -19,6 +19,7 @@ import com.kps.kcanteen.model.Payment
 import com.kps.kcanteen.model.Profile
 import com.kps.kcanteen.util.GstCalc
 import com.kps.kcanteen.util.Money
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
 import kotlinx.coroutines.Dispatchers
@@ -170,7 +171,7 @@ class PaymentFragment : Fragment() {
 
     private fun save(print: Boolean) {
         val current = order ?: return
-        if (saving) return
+        if (saving || !canEdit()) return
 
         val tendered = if (mode == PayMode.CASH) {
             Money.parseOrZero(binding.edtCash.text?.toString())

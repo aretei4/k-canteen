@@ -2,6 +2,7 @@ package com.kps.kcanteen
 
 import android.app.Application
 import com.kps.kcanteen.database.Repo
+import com.kps.kcanteen.util.LicenceCheck
 
 class KCanteenApp : Application() {
 
@@ -19,6 +20,7 @@ class KCanteenApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        LicenceCheck.start(this)
     }
 
     companion object {

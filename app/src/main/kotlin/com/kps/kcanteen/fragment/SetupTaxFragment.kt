@@ -10,6 +10,7 @@ import com.kps.kcanteen.database.Repo
 import com.kps.kcanteen.databinding.FragmentSetupTaxBinding
 import com.kps.kcanteen.model.GstMode
 import com.kps.kcanteen.util.DateUtil
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -128,6 +129,7 @@ class SetupTaxFragment : SetupBaseFragment() {
         )
 
         if (model.editing) {
+            if (!canEdit()) return
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) {
                     Repo.get(requireContext()).profile.save(model.profile)

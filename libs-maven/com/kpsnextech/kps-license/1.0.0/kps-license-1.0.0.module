@@ -1,0 +1,152 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.kpsnextech",
+    "module": "kps-license",
+    "version": "1.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.9"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.22"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kps-license-1.0.0.aar",
+          "url": "kps-license-1.0.0.aar",
+          "size": 294117,
+          "sha512": "84186b71cb9e4c4b97d23c3dee0bc6797a0acc225a0b22f73f512d60e85b321f076a2a3800e069f4b753c886a7240ee0fbbc688cc8e3b8e3c1b28415540c6333",
+          "sha256": "16b2b517f5d40fac413f304a8d7cf50a23dfcde41b089506cb9bedd24d11b8bf",
+          "sha1": "307322bc6589e6f346777d0e463fcb561f4df266",
+          "md5": "573b3ee4b9249481c43497d8a6549f76"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.6.2"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          }
+        },
+        {
+          "group": "androidx.work",
+          "module": "work-runtime",
+          "version": {
+            "requires": "2.9.1"
+          }
+        },
+        {
+          "group": "androidx.security",
+          "module": "security-crypto",
+          "version": {
+            "requires": "1.1.0"
+          }
+        },
+        {
+          "group": "com.google.crypto.tink",
+          "module": "tink-android",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-auth-api-phone",
+          "version": {
+            "requires": "18.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.7.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "1.9.22"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "kps-license-1.0.0.aar",
+          "url": "kps-license-1.0.0.aar",
+          "size": 294117,
+          "sha512": "84186b71cb9e4c4b97d23c3dee0bc6797a0acc225a0b22f73f512d60e85b321f076a2a3800e069f4b753c886a7240ee0fbbc688cc8e3b8e3c1b28415540c6333",
+          "sha256": "16b2b517f5d40fac413f304a8d7cf50a23dfcde41b089506cb9bedd24d11b8bf",
+          "sha1": "307322bc6589e6f346777d0e463fcb561f4df266",
+          "md5": "573b3ee4b9249481c43497d8a6549f76"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "kps-license-1.0.0-sources.jar",
+          "url": "kps-license-1.0.0-sources.jar",
+          "size": 31579,
+          "sha512": "8bdef43eaf350663595608ff1d555ec5d09e7385ab8f65ed75e8fa021aac6178db6096987a2a52a42a662e5d639ae8c1fe1591c6cce3b5d1e48d9e4e16c73580",
+          "sha256": "36c8a463be5dbd300c31303276f6ac1eea70f0d472aca489052c278b279148c5",
+          "sha1": "ad91fd910e70f22f4eba3f86263106168ff195c4",
+          "md5": "f9f25cba360af1f14db8ac513adb4b75"
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import com.kps.kcanteen.model.GstMode
 import com.kps.kcanteen.util.DateUtil
 import com.kps.kcanteen.util.LicenceCheck
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.confirm
 import com.kps.kcanteen.util.requireOwnerPin
 import com.kps.kcanteen.util.toast
@@ -150,13 +151,12 @@ class SettingsFragment : Fragment() {
             ) { host.signOut() }
         }
 
-        val licence = LicenceCheck.instance.check(requireContext())
         section("About")
         row(
             R.drawable.ic_settings,
             "K-Canteen ${BuildConfig.VERSION_NAME}",
-            if (licence.active) "Licence active" else licence.message
-        ) { }
+            LicenceCheck.summary()
+        ) { LicenceCheck.openScreen(requireContext()) }
     }
 
     /**
@@ -196,6 +196,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun editDiscountLimit(currentBp: Int) {
+        if (!canEdit()) return
         val input = EditText(requireContext()).apply {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText((currentBp / 100).toString())

@@ -70,6 +70,12 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Shows only when the licence needs attention. -->
+        <com.kpsnextech.license.ui.LicenseBannerView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_m"/>
+
         <LinearLayout
             android:id="@+id/cardSales"
             android:layout_width="match_parent"

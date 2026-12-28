@@ -21,6 +21,7 @@ import com.kps.kcanteen.model.MenuItem
 import com.kps.kcanteen.util.CsvUtil
 import com.kps.kcanteen.util.Money
 import com.kps.kcanteen.util.alert
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import com.kps.kcanteen.util.visible
 import kotlinx.coroutines.Dispatchers
@@ -76,7 +77,7 @@ class MenuMasterFragment : Fragment() {
         binding.header.btnAction.visible(true)
         binding.header.btnAction.setOnClickListener { csvMenu() }
 
-        binding.btnAdd.setOnClickListener { host.show(EditItemFragment.newInstance(0)) }
+        binding.btnAdd.setOnClickListener { if (canEdit()) host.show(EditItemFragment.newInstance(0)) }
         // On an empty menu the fastest way out is the starter list, so the
         // empty state is the button rather than just a sentence.
         binding.txtEmpty.setOnClickListener { if (items.isEmpty()) addStarterMenu() }
@@ -160,6 +161,10 @@ class MenuMasterFragment : Fragment() {
         row.swAvailable.setOnCheckedChangeListener(null)
         row.swAvailable.isChecked = item.available
         row.swAvailable.setOnCheckedChangeListener { _, checked ->
+            if (!canEdit()) {
+                render()
+                return@setOnCheckedChangeListener
+            }
             lifecycleScope.launch {
                 withContext(Dispatchers.IO) { host.repo.menu.setAvailable(item.id, checked) }
                 load()
@@ -176,6 +181,7 @@ class MenuMasterFragment : Fragment() {
 
     /** FR-2.3 — one long-press marks an item gone for today only. */
     private fun toggleOutOfStock(item: MenuItem, currentlyOut: Boolean) {
+        if (!canEdit()) return
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
                 host.repo.menu.setOutOfStock(item.id, if (currentlyOut) null else businessDate)
@@ -204,7 +210,7 @@ class MenuMasterFragment : Fragment() {
                 when (which) {
                     4 -> addStarterMenu()
                     0 -> bulkHalfPrice()
-                    1 -> importCsv.launch(
+                    1 -> if (canEdit()) importCsv.launch(
                         Intent(Intent.ACTION_OPEN_DOCUMENT)
                             .addCategory(Intent.CATEGORY_OPENABLE)
                             .setType("*/*")
@@ -227,6 +233,7 @@ class MenuMasterFragment : Fragment() {
      * the owner has set.
      */
     private fun addStarterMenu() {
+        if (!canEdit()) return
         lifecycleScope.launch {
             val added = withContext(Dispatchers.IO) { host.repo.menu.addStarterMenu() }
             toast(
@@ -245,6 +252,7 @@ class MenuMasterFragment : Fragment() {
      * each full price. Beats opening forty items one at a time.
      */
     private fun bulkHalfPrice() {
+        if (!canEdit()) return
         val targets = shown.filter { it.price > 0 }
         if (targets.isEmpty()) {
             toast("No items to set")
@@ -297,6 +305,7 @@ class MenuMasterFragment : Fragment() {
     }
 
     private fun runImport(uri: android.net.Uri) {
+        if (!canEdit()) return
         lifecycleScope.launch {
             val report = withContext(Dispatchers.IO) {
                 CsvUtil.importMenu(requireContext(), host.repo, uri)

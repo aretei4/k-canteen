@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.kps.kcanteen.database.Repo
 import com.kps.kcanteen.databinding.FragmentSetupProfileBinding
+import com.kps.kcanteen.util.canEdit
 import com.kps.kcanteen.util.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -133,6 +134,7 @@ class SetupProfileFragment : SetupBaseFragment() {
     }
 
     private fun save() {
+        if (!canEdit()) return
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { Repo.get(requireContext()).profile.save(model.profile) }
             toast("Saved")
